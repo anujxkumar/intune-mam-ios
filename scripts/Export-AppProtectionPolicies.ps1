@@ -12,7 +12,8 @@ New-Item $OutDir -ItemType Directory -Force | Out-Null
 $base = 'https://graph.microsoft.com/v1.0/deviceAppManagement/iosManagedAppProtections'
 $list = (Invoke-MgGraphRequest -Method GET -Uri $base).value
 foreach ($p in $list) {
-    $full = Invoke-MgGraphRequest -Method GET -Uri ("$base/{0}" -f $p.id) + '?$expand=apps,assignments'
+    $uri  = '{0}/{1}?$expand=apps,assignments' -f $base, $p.id
+    $full = Invoke-MgGraphRequest -Method GET -Uri $uri
     $groups = foreach ($a in $full.assignments) {
         $gid = $a.target.groupId
         if ($gid) { (Get-MgGroup -GroupId $gid -ErrorAction SilentlyContinue).DisplayName + " ($($a.target.'@odata.type' -replace '#microsoft.graph.',''))" }
