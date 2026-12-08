@@ -1,0 +1,21 @@
+{
+  "displayName": "CA-iOS-Require-APP",
+  "state": "enabledForReportingButNotEnforced",
+  "conditions": {
+    "users": {
+      "includeGroups": [ "__MAM_GROUP_ID__" ],
+      "excludeUsers": [ "__BREAKGLASS_1_ID__", "__BREAKGLASS_2_ID__" ]
+    },
+    "applications": {
+      "includeApplications": [ "Office365" ]
+    },
+    "platforms": {
+      "includePlatforms": [ "iOS" ]
+    },
+    "clientAppTypes": [ "browser", "mobileAppsAndDesktopClients" ]
+  },
+  "grantControls": {
+    "operator": "OR",
+    "builtInControls": [ "compliantApplication" ]
+  }
+}
