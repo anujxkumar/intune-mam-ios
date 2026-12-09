@@ -3,6 +3,19 @@
 > **Use this when:** corporate data in Outlook, Teams and Office on iPhones must be protected, on personal (BYOD) devices, corporate-enrolled devices, or both.
 > **Platforms:** Microsoft Intune, Entra ID P1, iOS/iPadOS  ·  **Effort:** 3–5 h + pilot week  ·  **Risk:** Medium (Conditional Access can lock users out)
 
+## Contents
+- [Repository contents](#repository-contents)
+- [1. Overview & scope](#1-overview--scope)
+- [2. Review / discovery](#2-review--discovery)
+- [3. Planning](#3-planning)
+- [4. Deployment / configuration](#4-deployment--configuration)
+- [5. Validation & testing](#5-validation--testing)
+- [6. Rollback](#6-rollback)
+- [7. Findings & exceptions (common in the field)](#7-findings--exceptions-common-in-the-field)
+- [8. Lessons learned](#8-lessons-learned)
+- [9. Close-out](#9-close-out)
+- [References](#references)
+
 ## Repository contents
 | Path | What it is |
 |---|---|
@@ -12,9 +25,8 @@
 | [`docs/troubleshooting.md`](docs/troubleshooting.md) | Symptom → check → fix, with where to look in the portals |
 | [`policies/ca-require-app-protection-ios.json`](policies/ca-require-app-protection-ios.json) | Conditional Access policy body (report-only) for Graph |
 | [`scripts/New-MamCaPolicy.ps1`](scripts/New-MamCaPolicy.ps1) | Create the CA policy from the JSON with your group and break-glass IDs |
-| [`scripts/Export-AppProtectionPolicies.ps1`](scripts/Export-AppProtectionPolicies.ps1) | Export iOS app protection policies, apps and assignments to JSON (handover / change record) |
+| [`scripts/Export-AppProtectionPolicies.ps1`](scripts/Export-AppProtectionPolicies.ps1) | Export iOS app protection policies, apps and assignments to JSON (change record / close-out) |
 | [`scripts/Get-MamRegistrationReport.ps1`](scripts/Get-MamRegistrationReport.ps1) | Which users/apps have checked in with MAM, app versions, last sync → CSV |
-
 
 ---
 
@@ -49,6 +61,8 @@ Protect data **inside** Intune-SDK apps (copy/paste, save-as, PIN, wipe) without
 ## 4. Deployment / configuration
 
 ### Phase 1 — Group
+Every screen and value for Phases 1–4 in order: [`docs/step-by-step-portal.md`](docs/step-by-step-portal.md).
+
 Entra → Groups → new Security group `MAM-iOS-Users`.
 
 ### Phase 2 — App protection policy (Intune → Apps → App protection policies → Create → iOS/iPadOS)
@@ -80,7 +94,7 @@ Entra → Groups → new Security group `MAM-iOS-Users`.
 **Assign** to `MAM-iOS-Users`.
 
 ### Phase 3 — Enrolled devices only
-App configuration policy (Managed devices) for Outlook/Teams/Office with `IntuneMAMUPN = {{userprincipalname}}`. Deploy the apps **via Intune** so they are managed.
+App configuration policy (Managed devices) for Outlook/Teams/Office with `IntuneMAMUPN = {{userprincipalname}}`. Deploy the apps **via Intune** so they are managed. Full steps: [`docs/app-config-enrolled.md`](docs/app-config-enrolled.md).
 
 ### Phase 4 — Conditional Access (Entra → Protection → Conditional Access)
 - Users: `MAM-iOS-Users` (exclude break-glass accounts)
@@ -89,6 +103,15 @@ App configuration policy (Managed devices) for Outlook/Teams/Office with `Intune
 - Grant: **Require app protection policy**
 - State: **Report-only** → review sign-in logs → **On**
 - Optional second policy: block legacy auth / Exchange ActiveSync on iOS (stops the native Mail app)
+
+Or create the same policy from [`policies/ca-require-app-protection-ios.json`](policies/ca-require-app-protection-ios.json) (it is created in report-only):
+```powershell
+# The script connects with Policy.ReadWrite.ConditionalAccess, Policy.Read.All, Group.Read.All, User.Read.All
+.\scripts\New-MamCaPolicy.ps1 -GroupName MAM-iOS-Users -BreakGlassUpn bg1@contoso.com,bg2@contoso.com -WhatIf
+.\scripts\New-MamCaPolicy.ps1 -GroupName MAM-iOS-Users -BreakGlassUpn bg1@contoso.com,bg2@contoso.com
+```
+
+Before the pilot, send staff [`docs/user-guide-iphone.md`](docs/user-guide-iphone.md) (what to install, what changes).
 
 ---
 
@@ -102,7 +125,11 @@ App configuration policy (Managed devices) for Outlook/Teams/Office with `Intune
 | Native Mail app with work account | Blocked by CA |
 | Edge `about:intunehelp` | Shows the policy applied |
 
-Monitoring: Intune → Apps → Monitor → **App protection status**; reports per user/app.
+Monitoring: Intune → Apps → Monitor → **App protection status**; reports per user/app. Scripted check-in report:
+```powershell
+# Which users/apps have checked in, app versions, stale check-ins
+.\scripts\Get-MamRegistrationReport.ps1 -Platform iOS -StaleDays 30 | Export-Csv mam-report.csv -NoTypeInformation
+```
 
 ---
 
@@ -119,10 +146,34 @@ Set the CA policy to **Off** (immediate relief). Unassign the APP group, and the
 | Enrolled device ignores APP | `IntuneMAMUPN` missing or the app not Intune-deployed | Add the app config; redeploy the app |
 | Users can't open attachments in a needed app | "Send org data" too strict | Add a specific open-in exception |
 
+More symptoms and where to look in each portal: [`docs/troubleshooting.md`](docs/troubleshooting.md).
+
 ## 8. Lessons learned
 1. Always start CA in **report-only**, and always exclude break-glass accounts.
 2. Explain to users **what changes** (PIN, links in Edge, no Notes paste) before the pilot. Most tickets are expectation gaps.
 3. APP targets **users**. Device groups do nothing here.
 
-## 9. Handover
-Policy export (settings table above), CA policy JSON, end-user one-pager, **selective wipe** procedure (Apps → App selective wipe → Create wipe request).
+## 9. Close-out
+- [ ] Policies exported as the change record:
+  ```powershell
+  .\scripts\Export-AppProtectionPolicies.ps1 -OutDir .\export
+  ```
+- [ ] CA policy JSON saved and the policy switched from report-only to **On**
+- [ ] End-user one-pager published ([`docs/user-guide-iphone.md`](docs/user-guide-iphone.md))
+- [ ] Help desk knows the **selective wipe** procedure (Intune → Apps → App selective wipe → Create wipe request)
+
+---
+
+## References
+**Microsoft Learn**
+- [App protection policies overview](https://learn.microsoft.com/intune/app-management/protection/overview) · [Create and assign](https://learn.microsoft.com/intune/app-management/protection/create-policy)
+- [iOS/iPadOS app protection policy settings](https://learn.microsoft.com/intune/app-management/protection/ref-settings-ios)
+- [Data protection framework (levels 1–3)](https://learn.microsoft.com/intune/app-management/protection/data-protection-framework)
+- [Microsoft Intune protected apps](https://learn.microsoft.com/intune/app-management/ref-protected-apps)
+- [App configuration policies for managed iOS/iPadOS devices](https://learn.microsoft.com/intune/app-management/configuration/configure-managed-ios)
+- [Monitor app protection policies](https://learn.microsoft.com/intune/app-management/protection/monitor-policies) · [Wipe only corporate data](https://learn.microsoft.com/intune/app-management/protection/wipe-corporate-data)
+- [Conditional Access: require approved client apps or app protection policy](https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-approved-app-or-app-protection)
+- [Conditional Access: block legacy authentication](https://learn.microsoft.com/entra/identity/conditional-access/policy-block-legacy-authentication)
+- [Report-only mode](https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-report-only) · [Grant controls](https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-grant)
+- [Manage emergency access (break-glass) accounts](https://learn.microsoft.com/entra/identity/role-based-access-control/security-emergency-access)
+- [Create conditionalAccessPolicy (Graph)](https://learn.microsoft.com/graph/api/conditionalaccessroot-post-policies)
