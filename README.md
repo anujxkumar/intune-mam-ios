@@ -3,6 +3,13 @@
 > **Use this when:** corporate data in Outlook, Teams and Office on iPhones must be protected, on personal (BYOD) devices, corporate-enrolled devices, or both.
 > **Platforms:** Microsoft Intune, Entra ID P1, iOS/iPadOS  ·  **Effort:** 3–5 h + pilot week  ·  **Risk:** Medium (Conditional Access can lock users out)
 
+> [!NOTE]
+> **In plain words:** Staff want work email and Teams on their own iPhones, and the company wants its data protected. App protection does both: it guards the work data inside Outlook, Teams and Office (a PIN, no copy-paste into personal apps, remote wipe of work data only) without managing or seeing the rest of the phone.
+>
+> **Who it helps:** Organisations that let people use their own iPhones for work.  
+> **What you end up with:** Work data protected on iPhones, with access allowed only through the protected apps.  
+> **Real-world size:** 3–5 hours plus a pilot week. Test the sign-in rules carefully so nobody gets locked out.
+
 **At a glance**
 
 ```mermaid
