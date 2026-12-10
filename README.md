@@ -3,6 +3,16 @@
 > **Use this when:** corporate data in Outlook, Teams and Office on iPhones must be protected, on personal (BYOD) devices, corporate-enrolled devices, or both.
 > **Platforms:** Microsoft Intune, Entra ID P1, iOS/iPadOS  ·  **Effort:** 3–5 h + pilot week  ·  **Risk:** Medium (Conditional Access can lock users out)
 
+**At a glance**
+
+```mermaid
+flowchart LR
+  U["iPhone user<br/>BYOD"] --> CA["Conditional Access:<br/>require app protection"]
+  CA --> APP["Outlook, Teams,<br/>Office apps"]
+  P["Intune App<br/>Protection Policy"] -.-> APP
+  APP --> D["Corporate data<br/>protected, no MDM"]
+```
+
 ## Contents
 - [Repository contents](#repository-contents)
 - [1. Overview & scope](#1-overview--scope)
