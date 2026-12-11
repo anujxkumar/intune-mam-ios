@@ -181,6 +181,15 @@ More symptoms and where to look in each portal: [`docs/troubleshooting.md`](docs
 
 ---
 
+## Symptoms and error messages this guide helps with
+
+If you searched for one of these, you're in the right place:
+
+- **"Your organization's data cannot be pasted here" on iPhone**: App protection policy restricts copy and paste to managed apps.
+- **Intune app protection policy not applying on iOS**: User not targeted, app not signed in with work account, or check-in delay.
+- **Conditional Access "Require app protection policy" for iOS**: Policy setup and pilot.
+- **Outlook asks to install Microsoft Authenticator or Company Portal**: Broker app requirement for MAM.
+
 ## References
 **Microsoft Learn**
 - [App protection policies overview](https://learn.microsoft.com/intune/app-management/protection/overview) · [Create and assign](https://learn.microsoft.com/intune/app-management/protection/create-policy)
